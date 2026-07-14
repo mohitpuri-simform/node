@@ -1,7 +1,9 @@
+import { env } from "@/config/env.js";
 import { ErrorMessage } from "@/constants/errorMessage.constants.js";
 import { StatusCode } from "@/constants/statusCode.constants.js";
 import { sendError } from "@/utils/apiResponse.js";
 import type { NextFunction, Request, Response } from "express";
+import jwt from "jsonwebtoken";
 
 export function checkBearerToken(
   req: Request,
@@ -28,6 +30,8 @@ export function checkBearerToken(
     );
     return;
   }
+
+  jwt.verify(token, env.ACCESS_TOKEN_SECRET);
 
   next();
 }
