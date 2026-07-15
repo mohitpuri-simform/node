@@ -16,10 +16,12 @@ export function errorHandler(
     err instanceof AppError ? err.statusCode : StatusCode.InternalServerError;
   const message = err.message || "Something went wrong on the server";
 
-  sendError(
-    res,
-    statusCode,
-    message,
-    env.NODE_ENV === "development" ? err.stack : undefined,
-  );
+  const details =
+    err instanceof AppError && err.details !== undefined
+      ? err.details
+      : env.NODE_ENV === "development"
+        ? err.stack
+        : undefined;
+
+  sendError(res, statusCode, message, details);
 }

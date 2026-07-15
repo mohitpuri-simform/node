@@ -5,6 +5,11 @@ import { sendError } from "@/utils/apiResponse.js";
 import type { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
 
+type AccessTokenPayload = {
+  id: number;
+  email: string;
+};
+
 export function checkBearerToken(
   req: Request,
   res: Response,
@@ -31,7 +36,12 @@ export function checkBearerToken(
     return;
   }
 
-  jwt.verify(token, env.ACCESS_TOKEN_SECRET);
+  const payload = jwt.verify(
+    token,
+    env.ACCESS_TOKEN_SECRET,
+  ) as AccessTokenPayload;
+
+  req.user = { id: payload.id, email: payload.email };
 
   next();
 }

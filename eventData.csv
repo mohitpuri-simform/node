@@ -1,0 +1,7 @@
+title,description,start_time,end_time,all_day,location,event_type
+Sprint Planning,Discuss sprint backlog,2026-07-20T10:00:00Z,2026-07-20T11:00:00Z,no,Meeting Room A,MEETING
+Gym Workout,Daily workout session,2026-07-20T18:00:00Z,2026-07-20T19:00:00Z,no,Gold Gym,PERSONAL
+Independence Day,National holiday,2026-08-15T00:00:00Z,2026-08-15T23:59:59Z,yes,,HOLIDAY
+Team Lunch,Lunch with teammates,2026-07-25T13:00:00Z,2026-07-25T15:00:00Z,no,Cafeteria,SOCIAL
+John Birthday,Birthday celebration,2026-09-10T00:00:00Z,2026-09-10T23:59:59Z,yes,Home,BIRTHDAY
+Password Reminder,Update account password,2026-07-30T09:00:00Z,2026-07-30T09:15:00Z,no,,REMINDER

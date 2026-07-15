@@ -4,4 +4,7 @@ export const ErrorMessage = {
   TooManyRequests: "Too many requests, please try again later.",
   ValidationFailed: "Validation failed",
   UserAlreadyExists: "A user with this email or username already exists",
+  EventNotFound: "Event not found",
+  InvalidEventId: "Invalid event id",
+  NoFieldsToUpdate: "No fields provided to update",
 };

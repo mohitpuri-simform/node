@@ -1,82 +1,111 @@
+import { type Request } from "express";
 import { parse } from "csv-parse";
 import { createReadStream, createWriteStream } from "fs";
 import { pipeline } from "stream/promises";
 import { Transform } from "stream";
 import path from "path";
 import { fileURLToPath } from "url";
+import z from "zod";
+import { prisma } from "@/config/prisma.js";
+import { StatusCode } from "@/constants/statusCode.constants.js";
+import { ErrorMessage } from "@/constants/errorMessage.constants.js";
+import { AppError } from "@/errors/AppError.js";
+import { eventSchema } from "@/types/events/eventSchema.js";
 
-interface HeroType {
-  id: string | undefined;
-  superhero_name: string | undefined;
-}
+type EventType = z.infer<typeof eventSchema>;
 
-export async function parseHerosCSV(filePath: string) {
+export async function parseHerosCSV(filePath: string, req: Request) {
+  const userId = req.user?.id;
+  if (!userId) {
+    throw new AppError(
+      ErrorMessage.UnauthorizedAccessDenied,
+      StatusCode.Unauthorized,
+    );
+  }
+
   const __filename = fileURLToPath(import.meta.url);
   const __dirname = path.dirname(__filename);
   const outputFilePath = path.join(__dirname, "output.csv");
-  try {
-    let strength = 0;
-    let superHero: HeroType = { id: undefined, superhero_name: undefined };
 
-    let batch: HeroType[] = [];
+  let batch: EventType[] = [];
+  const createdEvents: CreatedEvent[] = [];
+  let rowNumber = 0;
 
-    const heros: HeroType[] = [];
-    const BATCH_SIZE = 11;
+  const BATCH_SIZE = 11;
 
-    const parser = parse({ columns: true, skip_empty_lines: true });
+  const parser = parse({ columns: true, skip_empty_lines: true });
 
-    const transformedData = new Transform({
-      objectMode: true,
-      async transform(chunk: HeroType, _enc, callback) {
-        const power = chunk.superhero_name?.length;
+  const transformedData = new Transform({
+    objectMode: true,
+    async transform(chunk: Record<string, string>, _enc, callback) {
+      rowNumber += 1;
+      const parsedRow = eventSchema.safeParse(chunk);
+      if (!parsedRow.success) {
+        return callback(
+          new AppError(
+            `${ErrorMessage.ValidationFailed} at row ${rowNumber}`,
+            StatusCode.BadRequest,
+            z.flattenError(parsedRow.error),
+          ),
+        );
+      }
 
-        heros.push(chunk);
-
-        if (power && power > strength) {
-          strength = power;
-          superHero = { id: chunk.id, superhero_name: chunk.superhero_name };
+      batch.push(parsedRow.data);
+      if (batch.length >= BATCH_SIZE) {
+        const toInsert = batch;
+        batch = [];
+        try {
+          createdEvents.push(...(await insertHeroesBatch(toInsert, userId)));
+        } catch (err) {
+          return callback(err as Error);
         }
-
-        batch.push(chunk);
-        if (batch.length >= BATCH_SIZE) {
-          const toInsert = batch;
-          batch = [];
-          try {
-            await insertHeroesBatch(toInsert);
-          } catch (err) {
-            return callback(err as Error);
-          }
+      }
+      callback();
+    },
+    async flush(callback) {
+      if (batch.length > 0) {
+        try {
+          createdEvents.push(...(await insertHeroesBatch(batch, userId)));
+        } catch (err) {
+          return callback(err as Error);
         }
-        callback(null, `${chunk.id},${chunk.superhero_name?.toUpperCase()}\n`);
-      },
-      async flush(callback) {
-        if (batch.length > 0) {
-          try {
-            await insertHeroesBatch(batch);
-          } catch (err) {
-            return callback(err as Error);
-          }
-        }
-        callback();
-      },
-    });
+      }
+      callback();
+    },
+  });
 
-    await pipeline(
-      createReadStream(filePath),
-      parser,
-      transformedData,
-      createWriteStream(outputFilePath),
-    );
+  await pipeline(
+    createReadStream(filePath),
+    parser,
+    transformedData,
+    createWriteStream(outputFilePath),
+  );
 
-    return { heros: heros, superHero: superHero };
-  } catch (err) {
-    console.error((err as NodeJS.ErrnoException).message);
-    return undefined;
-  }
+  return createdEvents;
 }
 
+type CreatedEvent = Awaited<
+  ReturnType<typeof prisma.events.createManyAndReturn>
+>[number];
+
 async function insertHeroesBatch(
-  rows: { id: string | undefined; superhero_name: string | undefined }[],
-) {
-  console.log(`Inserted batch of ${rows.length} rows`);
+  rows: EventType[],
+  userId: number,
+): Promise<CreatedEvent[]> {
+  if (rows.length === 0) {
+    return [];
+  }
+
+  return prisma.events.createManyAndReturn({
+    data: rows.map((row) => ({
+      title: row.title,
+      description: row.description ?? null,
+      start_time: row.start_time,
+      end_time: row.end_time,
+      all_day: row.all_day === "no" ? false : true,
+      location: row.location ?? null,
+      event_type: row.event_type,
+      user_id: userId,
+    })),
+  });
 }

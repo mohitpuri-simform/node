@@ -5,10 +5,9 @@ import { sendError, sendSuccess } from "@/utils/apiResponse.js";
 import { Router, type Request, type Response } from "express";
 import argon2 from "argon2";
 import z from "zod";
-import { pool } from "@/config/data-source.js";
+import { prisma } from "@/config/prisma.js";
 import jwt from "jsonwebtoken";
 import { env } from "@/config/env.js";
-import { AppError } from "@/errors/AppError.js";
 import {
   REFRESH_TOKEN_COOKIE,
   REFRESH_TOKEN_MAX_AGE_MS,
@@ -19,12 +18,6 @@ const loginSchema = z.object({
   email: z.email(),
   password: z.string(),
 });
-
-interface UserRow {
-  id: string;
-  email: string;
-  password_hash: string;
-}
 
 const router = Router();
 
@@ -42,12 +35,11 @@ router.post("/auth/login", async (req: Request, res: Response) => {
 
   const { email, password } = parsedBody.data;
 
-  const existingUser = await pool.query<UserRow>(
-    "SELECT id,email,password_hash FROM users WHERE email = $1",
-    [email],
-  );
+  const user = await prisma.users.findUnique({
+    where: { email },
+    select: { id: true, email: true, password_hash: true },
+  });
 
-  const user = existingUser.rows[0];
   if (!user) {
     sendError(
       res,
@@ -82,18 +74,13 @@ router.post("/auth/login", async (req: Request, res: Response) => {
   const hasedRefreshToken = await argon2.hash(refreshToken);
   const expiresAt = new Date(Date.now() + REFRESH_TOKEN_MAX_AGE_MS);
 
-  const { rows } = await pool.query(
-    "INSERT INTO refresh_tokens (user_id,token_hash,expires_at) VALUES($1,$2,$3) RETURNING id",
-    [user.id, hasedRefreshToken, expiresAt],
-  );
-
-  const refreshTokenInDB = rows[0];
-  if (!refreshTokenInDB) {
-    throw new AppError(
-      "Failed to register refresh token",
-      StatusCode.InternalServerError,
-    );
-  }
+  await prisma.refresh_tokens.create({
+    data: {
+      user_id: user.id,
+      token_hash: hasedRefreshToken,
+      expires_at: expiresAt,
+    },
+  });
 
   res.cookie(REFRESH_TOKEN_COOKIE, refreshToken, {
     ...refreshTokenCookieOptions,

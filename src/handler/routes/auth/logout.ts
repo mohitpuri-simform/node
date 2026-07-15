@@ -4,7 +4,7 @@ import argon2 from "argon2";
 import { StatusCode } from "@/constants/statusCode.constants.js";
 import { SuccessMessage } from "@/constants/successMessage.constants.js";
 import { sendSuccess } from "@/utils/apiResponse.js";
-import { pool } from "@/config/data-source.js";
+import { prisma } from "@/config/prisma.js";
 import {
   REFRESH_TOKEN_COOKIE,
   refreshTokenCookieOptions,
@@ -13,13 +13,8 @@ import {
 const router = Router();
 
 type Payload = {
-  id: string;
-};
-
-interface RefreshTokenRow {
   id: number;
-  token_hash: string;
-}
+};
 
 router.post("/logout", async (req: Request, res: Response) => {
   const refreshToken = req.cookies?.[REFRESH_TOKEN_COOKIE] as
@@ -30,16 +25,14 @@ router.post("/logout", async (req: Request, res: Response) => {
     const payload = jwt.decode(refreshToken) as Payload | null;
 
     if (payload?.id) {
-      const { rows } = await pool.query<RefreshTokenRow>(
-        "SELECT id, token_hash FROM refresh_tokens WHERE user_id = $1",
-        [payload.id],
-      );
+      const tokens = await prisma.refresh_tokens.findMany({
+        where: { user_id: payload.id },
+        select: { id: true, token_hash: true },
+      });
 
-      for (const row of rows) {
-        if (await argon2.verify(row.token_hash, refreshToken)) {
-          await pool.query("DELETE FROM refresh_tokens WHERE id = $1", [
-            row.id,
-          ]);
+      for (const token of tokens) {
+        if (await argon2.verify(token.token_hash, refreshToken)) {
+          await prisma.refresh_tokens.delete({ where: { id: token.id } });
           break;
         }
       }

@@ -5,4 +5,7 @@ export const SuccessMessage = {
   LoginSuccessful: "Login successful",
   AccessTokenRefreshed: "Access token refreshed successfully",
   LogoutSuccessful: "Logout successful",
+  EventCreated: "Event created successfully",
+  EventUpdated: "Event updated successfully",
+  EventDeleted: "Event deleted successfully",
 };

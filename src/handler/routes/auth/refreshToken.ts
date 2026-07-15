@@ -6,21 +6,15 @@ import { sendSuccess } from "@/utils/apiResponse.js";
 import { Router, type Request, type Response } from "express";
 import jwt from "jsonwebtoken";
 import { env } from "@/config/env.js";
-import { pool } from "@/config/data-source.js";
+import { prisma } from "@/config/prisma.js";
 import argon2 from "argon2";
 import { REFRESH_TOKEN_COOKIE } from "@/constants/cookie.constants.js";
 
 const router = Router();
 
 type Payload = {
-  id: string;
-};
-
-interface RefreshTokenRow {
   id: number;
-  token_hash: string;
-  expires_at: Date;
-}
+};
 
 router.post("/refresh-token", async (req: Request, res: Response) => {
   const refreshToken = req.cookies?.[REFRESH_TOKEN_COOKIE] as
@@ -43,19 +37,15 @@ router.post("/refresh-token", async (req: Request, res: Response) => {
     );
   }
 
-  const { rows } = await pool.query<RefreshTokenRow>(
-    `
-    SELECT id, token_hash, expires_at
-    FROM refresh_tokens
-    WHERE user_id = $1
-    `,
-    [payload.id],
-  );
+  const tokens = await prisma.refresh_tokens.findMany({
+    where: { user_id: payload.id },
+    select: { id: true, token_hash: true, expires_at: true },
+  });
 
-  let matchedToken: RefreshTokenRow | undefined;
-  for (const row of rows) {
-    if (await argon2.verify(row.token_hash, refreshToken)) {
-      matchedToken = row;
+  let matchedToken: (typeof tokens)[number] | undefined;
+  for (const token of tokens) {
+    if (await argon2.verify(token.token_hash, refreshToken)) {
+      matchedToken = token;
       break;
     }
   }
@@ -68,9 +58,7 @@ router.post("/refresh-token", async (req: Request, res: Response) => {
   }
 
   if (matchedToken.expires_at.getTime() < Date.now()) {
-    await pool.query("DELETE FROM refresh_tokens WHERE id = $1", [
-      matchedToken.id,
-    ]);
+    await prisma.refresh_tokens.delete({ where: { id: matchedToken.id } });
     throw new AppError(
       ErrorMessage.UnauthorizedAccessDenied,
       StatusCode.Unauthorized,
