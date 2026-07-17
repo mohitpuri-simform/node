@@ -8,4 +8,10 @@ export const SuccessMessage = {
   EventCreated: "Event created successfully",
   EventUpdated: "Event updated successfully",
   EventDeleted: "Event deleted successfully",
+  EventsRetrieved: "Events retrieved successfully",
+  EventRetrieved: "Event retrieved successfully",
+  SessionsRetrieved: "Sessions retrieved successfully",
+  SessionRevoked: "Session revoked successfully",
+  AllSessionsRevoked: "All sessions revoked successfully",
+  ProfileRetrieved: "Profile retrieved successfully",
 };

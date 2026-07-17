@@ -16,6 +16,19 @@ type Payload = {
   id: number;
 };
 
+/**
+ * @swagger
+ * /logout:
+ *   post:
+ *     summary: Log out the current device
+ *     description: Revokes the refresh token tied to this device's cookie and clears the cookie. Other devices remain logged in.
+ *     tags: [Auth]
+ *     security:
+ *       - cookieAuth: []
+ *     responses:
+ *       200:
+ *         description: Logout successful
+ */
 router.post("/logout", async (req: Request, res: Response) => {
   const refreshToken = req.cookies?.[REFRESH_TOKEN_COOKIE] as
     | string
@@ -26,13 +39,16 @@ router.post("/logout", async (req: Request, res: Response) => {
 
     if (payload?.id) {
       const tokens = await prisma.refresh_tokens.findMany({
-        where: { user_id: payload.id },
+        where: { user_id: payload.id, revoked_at: null },
         select: { id: true, token_hash: true },
       });
 
       for (const token of tokens) {
         if (await argon2.verify(token.token_hash, refreshToken)) {
-          await prisma.refresh_tokens.delete({ where: { id: token.id } });
+          await prisma.refresh_tokens.update({
+            where: { id: token.id },
+            data: { revoked_at: new Date() },
+          });
           break;
         }
       }

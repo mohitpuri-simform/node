@@ -10,6 +10,63 @@ import z from "zod";
 
 const router = Router();
 
+/**
+ * @swagger
+ * /edit-event/{id}:
+ *   put:
+ *     summary: Update an existing event
+ *     description: All body fields are optional, but at least one must be provided. Only the event's owner can update it.
+ *     tags: [Events]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               title:
+ *                 type: string
+ *               description:
+ *                 type: string
+ *               start_time:
+ *                 type: string
+ *                 format: date-time
+ *               end_time:
+ *                 type: string
+ *                 format: date-time
+ *               all_day:
+ *                 type: string
+ *                 enum: [yes, no]
+ *               location:
+ *                 type: string
+ *               event_type:
+ *                 type: string
+ *                 enum: [MEETING, PERSONAL, HOLIDAY, SOCIAL, BIRTHDAY, REMINDER]
+ *     responses:
+ *       200:
+ *         description: Event updated successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   $ref: '#/components/schemas/Event'
+ *       400:
+ *         description: Invalid event id, validation failed, or no fields provided to update
+ *       401:
+ *         description: Unauthorized access denied
+ *       404:
+ *         description: Event not found, or belongs to another user
+ */
 router.put("/edit-event/:id", async (req: Request, res: Response) => {
   const userId = req.user?.id;
   if (!userId) {

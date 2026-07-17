@@ -8,6 +8,31 @@ import { Router, type Request, type Response } from "express";
 
 const router = Router();
 
+/**
+ * @swagger
+ * /delete-event/{id}:
+ *   delete:
+ *     summary: Delete an event
+ *     description: Only the event's owner can delete it.
+ *     tags: [Events]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Event deleted successfully
+ *       400:
+ *         description: Invalid event id
+ *       401:
+ *         description: Unauthorized access denied
+ *       404:
+ *         description: Event not found, or belongs to another user
+ */
 router.delete("/delete-event/:id", async (req: Request, res: Response) => {
   const userId = req.user?.id;
   if (!userId) {

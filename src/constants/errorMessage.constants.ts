@@ -7,4 +7,7 @@ export const ErrorMessage = {
   EventNotFound: "Event not found",
   InvalidEventId: "Invalid event id",
   NoFieldsToUpdate: "No fields provided to update",
+  SessionNotFound: "Session not found",
+  InvalidSessionId: "Invalid session id",
+  UserNotFound: "User not found",
 };

@@ -27,6 +27,50 @@ const registerSchema = z
     path: ["confirmPassword"],
   });
 
+/**
+ * @swagger
+ * /auth/register:
+ *   post:
+ *     summary: Register a new user
+ *     tags: [Auth]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [firstName, lastname, username, email, password, confirmPassword]
+ *             properties:
+ *               firstName:
+ *                 type: string
+ *               lastname:
+ *                 type: string
+ *               username:
+ *                 type: string
+ *                 minLength: 3
+ *               email:
+ *                 type: string
+ *                 format: email
+ *               bio:
+ *                 type: string
+ *                 maxLength: 1000
+ *               pronoun:
+ *                 type: string
+ *                 enum: [he/him, she/her]
+ *               password:
+ *                 type: string
+ *                 minLength: 8
+ *                 description: Must contain at least one uppercase letter and one digit
+ *               confirmPassword:
+ *                 type: string
+ *     responses:
+ *       201:
+ *         description: User registered successfully
+ *       400:
+ *         description: Validation failed
+ *       409:
+ *         description: A user with this email or username already exists
+ */
 router.post("/auth/register", async (req: Request, res: Response) => {
   const parsedBody = registerSchema.safeParse(req.body);
   if (!parsedBody.success) {

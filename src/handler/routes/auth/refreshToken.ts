@@ -16,6 +16,30 @@ type Payload = {
   id: number;
 };
 
+/**
+ * @swagger
+ * /refresh-token:
+ *   post:
+ *     summary: Exchange a valid refresh token cookie for a new access token
+ *     tags: [Auth]
+ *     security:
+ *       - cookieAuth: []
+ *     responses:
+ *       200:
+ *         description: Access token refreshed successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     accessToken:
+ *                       type: string
+ *       401:
+ *         description: Refresh token missing, invalid, expired, or revoked
+ */
 router.post("/refresh-token", async (req: Request, res: Response) => {
   const refreshToken = req.cookies?.[REFRESH_TOKEN_COOKIE] as
     | string
@@ -38,7 +62,7 @@ router.post("/refresh-token", async (req: Request, res: Response) => {
   }
 
   const tokens = await prisma.refresh_tokens.findMany({
-    where: { user_id: payload.id },
+    where: { user_id: payload.id, revoked_at: null },
     select: { id: true, token_hash: true, expires_at: true },
   });
 
@@ -58,16 +82,35 @@ router.post("/refresh-token", async (req: Request, res: Response) => {
   }
 
   if (matchedToken.expires_at.getTime() < Date.now()) {
-    await prisma.refresh_tokens.delete({ where: { id: matchedToken.id } });
+    await prisma.refresh_tokens.update({
+      where: { id: matchedToken.id },
+      data: { revoked_at: new Date() },
+    });
     throw new AppError(
       ErrorMessage.UnauthorizedAccessDenied,
       StatusCode.Unauthorized,
     );
   }
 
-  const accessToken = jwt.sign({ id: payload.id }, env.ACCESS_TOKEN_SECRET, {
-    expiresIn: "15m",
+  const user = await prisma.users.findUnique({
+    where: { id: payload.id },
+    select: { email: true, token_version: true },
   });
+
+  if (!user) {
+    throw new AppError(
+      ErrorMessage.UnauthorizedAccessDenied,
+      StatusCode.Unauthorized,
+    );
+  }
+
+  const accessToken = jwt.sign(
+    { id: payload.id, email: user.email, tokenVersion: user.token_version },
+    env.ACCESS_TOKEN_SECRET,
+    {
+      expiresIn: "15m",
+    },
+  );
 
   sendSuccess(res, StatusCode.Ok, SuccessMessage.AccessTokenRefreshed, {
     accessToken,

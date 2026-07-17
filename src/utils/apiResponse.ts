@@ -6,12 +6,14 @@ export function sendSuccess<T>(
   status: number,
   message: string,
   data?: T,
+  meta?: ApiResponse["meta"],
 ): void {
   const body: ApiResponse<T> = {
     success: true,
     status,
     message,
     ...(data !== undefined ? { data } : {}),
+    ...(meta !== undefined ? { meta } : {}),
   };
   res.status(status).json(body);
 }
