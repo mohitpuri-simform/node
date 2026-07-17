@@ -39,6 +39,7 @@ const options: swaggerJsdoc.Options = {
             last_name: { type: "string" },
             bio: { type: "string", nullable: true },
             pronoun: { type: "string", nullable: true, enum: ["he/him", "she/her", null] },
+            isEmailVerified: { type: "boolean" },
             created_at: { type: "string", format: "date-time" },
           },
         },

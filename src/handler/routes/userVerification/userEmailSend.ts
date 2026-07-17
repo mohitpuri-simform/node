@@ -13,6 +13,22 @@ import argon2 from "argon2";
 const router = Router();
 const TTL_MIN = 15;
 
+/**
+ * @swagger
+ * /trigger-email:
+ *   post:
+ *     summary: Send (or resend) an email verification OTP to the logged-in user
+ *     tags: [UserVerification]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Verification mail sent successfully
+ *       401:
+ *         description: Unauthorized access denied
+ *       500:
+ *         description: Error in sending mail
+ */
 router.post("/trigger-email", async (req: Request, res: Response) => {
   if (!req.user) {
     throw new AppError(
