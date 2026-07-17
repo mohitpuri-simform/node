@@ -1,0 +1,125 @@
+<mjml>
+  <mj-head>
+    <mj-font
+      name="Source Sans 3"
+      href="https://fonts.googleapis.com/css?family=Source+Sans+3"
+    />
+    <mj-attributes>
+      <mj-all font-family="'Source Sans 3', Helvetica, Arial, sans-serif" />
+      <mj-text
+        font-weight="400"
+        font-size="18px"
+        color="#1D3C6B"
+        line-height="28px"
+        align="center"
+        padding="0px"
+      />
+    </mj-attributes>
+
+    <mj-style>
+      .email-text a {
+        text-decoration: underline;
+        color: inherit;
+      }
+
+      .otp-box {
+        border-radius: 12px;
+      }
+
+      .info-box {
+        border-radius: 14px;
+      }
+    </mj-style>
+  </mj-head>
+
+  <mj-body background-color="#ffffff">
+    <!-- Hero Image -->
+    <mj-section padding="0">
+      <mj-column>
+        <mj-image
+          padding="0"
+          src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=1200"
+          alt="Email Verification"
+        />
+      </mj-column>
+    </mj-section>
+
+    <!-- Main Card -->
+    <mj-section background-color="#F4F9FF" padding="40px">
+      <mj-column>
+        <mj-text font-size="32px" font-weight="700" line-height="40px">
+          Verify your email ✉️
+        </mj-text>
+
+        <mj-spacer height="24px" />
+
+        <mj-text>
+          Thanks for signing up! To complete your registration, please verify
+          your email address using the verification code below.
+        </mj-text>
+
+        <mj-spacer height="32px" />
+
+        <!-- OTP -->
+        <mj-text
+          align="center"
+          font-size="42px"
+          font-weight="700"
+          letter-spacing="10px"
+          color="#0D3D85"
+          background-color="#ffffff"
+          padding="20px"
+          css-class="otp-box"
+        >
+          {{ OTP_CODE }}
+        </mj-text>
+
+        <mj-spacer height="30px" />
+
+        <mj-text>
+          Enter this code on the verification page to activate your account.
+        </mj-text>
+
+        <mj-spacer height="30px" />
+
+        <!-- Info Box -->
+        <mj-text
+          container-background-color="#FFF8E8"
+          color="#484234"
+          padding="18px"
+          css-class="info-box"
+        >
+          <strong>Security Notice</strong><br />
+          This verification code will expire in
+          <strong>{{ TTL }} minutes</strong>.<br /><br />
+
+          If you didn't create an account, you can safely ignore this email.
+        </mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Verify Button -->
+    <mj-section
+      background-color="#F4F9FF"
+      padding="0 40px 50px"
+      border-radius="0 0 30px 30px"
+    >
+    </mj-section>
+
+    <!-- Footer -->
+    <mj-section padding="20px 0 40px">
+      <mj-column>
+        <mj-text font-size="14px" color="#6a7f9e" line-height="22px">
+          You're receiving this email because an account was created using this
+          email address.
+        </mj-text>
+
+        <mj-spacer height="12px" />
+
+        <mj-text font-size="14px" color="#6a7f9e">
+          © 2026 Event Management. All rights reserved.
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

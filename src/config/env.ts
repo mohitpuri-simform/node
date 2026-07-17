@@ -14,6 +14,12 @@ const envSchema = z.object({
   DB_NAME: z.string().min(1),
   ACCESS_TOKEN_SECRET: z.string(),
   REFRESH_TOKEN_SECRET: z.string(),
+  SMTP_SECURE: z.string(),
+  SMTP_HOST: z.string(),
+  SMTP_PORT: z.string(),
+  MAIL_FROM: z.string(),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASS: z.string().optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);

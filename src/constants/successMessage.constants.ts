@@ -14,4 +14,6 @@ export const SuccessMessage = {
   SessionRevoked: "Session revoked successfully",
   AllSessionsRevoked: "All sessions revoked successfully",
   ProfileRetrieved: "Profile retrieved successfully",
+  VerificationMailSent: "Verification mail sent successfully",
+  EmailVerified: "Email verified successfully",
 };

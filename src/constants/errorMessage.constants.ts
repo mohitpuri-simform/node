@@ -10,4 +10,7 @@ export const ErrorMessage = {
   SessionNotFound: "Session not found",
   InvalidSessionId: "Invalid session id",
   UserNotFound: "User not found",
+  MailSendFailed: "Error in sending mail",
+  OtpNotFound: "OTP not found",
+  OtpMismatch: "OTP doesn't match",
 };

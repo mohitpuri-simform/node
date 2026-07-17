@@ -25,10 +25,13 @@ import getProfile from "./handler/routes/auth/getProfile.js";
 import listSessions from "./handler/routes/auth/listSessions.js";
 import revokeSession from "./handler/routes/auth/revokeSession.js";
 import revokeAllSessions from "./handler/routes/auth/revokeAllSessions.js";
+import userEmailSend from "./handler/routes/userVerification/userEmailSend.js";
+import userEmailVerify from "./handler/routes/userVerification/userEmailValidation.js";
 
 const port = env.PORT;
 const app = express();
 
+app.use(express.json());
 app.use(secureApp);
 app.use(limiter);
 app.use(express.json());
@@ -45,6 +48,9 @@ app.use(API_VERSION, logout);
 
 // middleware to check for bearer token
 app.use(checkBearerToken);
+
+app.use(API_VERSION, userEmailSend);
+app.use(API_VERSION, userEmailVerify);
 
 app.use(API_VERSION, healthRoute);
 app.use(API_VERSION, fileHandler);
