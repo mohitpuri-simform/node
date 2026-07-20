@@ -23,7 +23,7 @@ export async function checkBearerToken(
     sendError(
       res,
       StatusCode.Unauthorized,
-      ErrorMessage.UnauthorizedAccessDenied,
+      ErrorMessage.Common.UnauthorizedAccessDenied,
     );
     return;
   }
@@ -33,7 +33,7 @@ export async function checkBearerToken(
     sendError(
       res,
       StatusCode.Unauthorized,
-      ErrorMessage.UnauthorizedAccessDenied,
+      ErrorMessage.Common.UnauthorizedAccessDenied,
     );
     return;
   }
@@ -45,7 +45,7 @@ export async function checkBearerToken(
     sendError(
       res,
       StatusCode.Unauthorized,
-      ErrorMessage.UnauthorizedAccessDenied,
+      ErrorMessage.Common.UnauthorizedAccessDenied,
     );
     return;
   }
@@ -59,7 +59,7 @@ export async function checkBearerToken(
     sendError(
       res,
       StatusCode.Unauthorized,
-      ErrorMessage.UnauthorizedAccessDenied,
+      ErrorMessage.Common.UnauthorizedAccessDenied,
     );
     return;
   }

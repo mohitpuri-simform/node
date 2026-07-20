@@ -6,11 +6,11 @@ import { Transform } from "stream";
 import path from "path";
 import { fileURLToPath } from "url";
 import z from "zod";
-import { prisma } from "@/config/prisma.js";
 import { StatusCode } from "@/constants/statusCode.constants.js";
 import { ErrorMessage } from "@/constants/errorMessage.constants.js";
 import { AppError } from "@/errors/AppError.js";
 import { eventSchema } from "@/types/events/eventSchema.js";
+import { createEventsBatch } from "@/handler/services/events/createEventsBatch.service.js";
 
 type EventType = z.infer<typeof eventSchema>;
 
@@ -18,7 +18,7 @@ export async function parseHerosCSV(filePath: string, req: Request) {
   const userId = req.user?.id;
   if (!userId) {
     throw new AppError(
-      ErrorMessage.UnauthorizedAccessDenied,
+      ErrorMessage.Common.UnauthorizedAccessDenied,
       StatusCode.Unauthorized,
     );
   }
@@ -43,7 +43,7 @@ export async function parseHerosCSV(filePath: string, req: Request) {
       if (!parsedRow.success) {
         return callback(
           new AppError(
-            `${ErrorMessage.ValidationFailed} at row ${rowNumber}`,
+            `${ErrorMessage.Common.ValidationFailed} at row ${rowNumber}`,
             StatusCode.BadRequest,
             z.flattenError(parsedRow.error),
           ),
@@ -85,7 +85,7 @@ export async function parseHerosCSV(filePath: string, req: Request) {
 }
 
 type CreatedEvent = Awaited<
-  ReturnType<typeof prisma.events.createManyAndReturn>
+  ReturnType<typeof createEventsBatch>
 >[number];
 
 async function insertHeroesBatch(
@@ -96,8 +96,8 @@ async function insertHeroesBatch(
     return [];
   }
 
-  return prisma.events.createManyAndReturn({
-    data: rows.map((row) => ({
+  return createEventsBatch(
+    rows.map((row) => ({
       title: row.title,
       description: row.description ?? null,
       start_time: row.start_time,
@@ -107,5 +107,5 @@ async function insertHeroesBatch(
       event_type: row.event_type,
       user_id: userId,
     })),
-  });
+  );
 }

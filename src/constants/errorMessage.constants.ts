@@ -1,16 +1,26 @@
 export const ErrorMessage = {
-  NoFileUploaded: "No File Uploaded",
-  UnauthorizedAccessDenied: "Unauthorized Access Denied",
-  TooManyRequests: "Too many requests, please try again later.",
-  ValidationFailed: "Validation failed",
-  UserAlreadyExists: "A user with this email or username already exists",
-  EventNotFound: "Event not found",
-  InvalidEventId: "Invalid event id",
-  NoFieldsToUpdate: "No fields provided to update",
-  SessionNotFound: "Session not found",
-  InvalidSessionId: "Invalid session id",
-  UserNotFound: "User not found",
-  MailSendFailed: "Error in sending mail",
-  OtpNotFound: "OTP not found",
-  OtpMismatch: "OTP doesn't match",
+  Common: {
+    UnauthorizedAccessDenied: "Unauthorized Access Denied",
+    ValidationFailed: "Validation failed",
+    TooManyRequests: "Too many requests, please try again later.",
+  },
+  FileHandler: {
+    NoFileUploaded: "No File Uploaded",
+  },
+  Auth: {
+    UserAlreadyExists: "A user with this email or username already exists",
+    SessionNotFound: "Session not found",
+    InvalidSessionId: "Invalid session id",
+    UserNotFound: "User not found",
+  },
+  Events: {
+    EventNotFound: "Event not found",
+    InvalidEventId: "Invalid event id",
+    NoFieldsToUpdate: "No fields provided to update",
+  },
+  UserVerification: {
+    MailSendFailed: "Error in sending mail",
+    OtpNotFound: "OTP not found",
+    OtpMismatch: "OTP doesn't match",
+  },
 };
