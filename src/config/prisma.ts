@@ -8,6 +8,6 @@ const databaseUrl = `postgresql://${encodeURIComponent(env.DB_USER)}:${encodeURI
 const connectionString = databaseUrl;
 
 const adapter = new PrismaPg({ connectionString });
-const prisma = new PrismaClient({ adapter });
+const prisma = new PrismaClient({ adapter, errorFormat: "pretty" });
 
 export { prisma };

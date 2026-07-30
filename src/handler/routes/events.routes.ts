@@ -5,6 +5,7 @@ import { editEvent } from "@/handler/controllers/events/editEvent.controller.js"
 import { deleteEvent } from "@/handler/controllers/events/deleteEvent.controller.js";
 import { getEvent } from "@/handler/controllers/events/getEvent.controller.js";
 import { listEvents } from "@/handler/controllers/events/listEvents.controller.js";
+import { listRecentEvents } from "@/handler/controllers/events/listRecentEvents.controller.js";
 
 const router = Router();
 
@@ -232,5 +233,31 @@ router.get("/get-event/:id", checkBearerToken, getEvent);
  *         description: Unauthorized access denied
  */
 router.get("/list-events", checkBearerToken, listEvents);
+
+/**
+ * @swagger
+ * /recent-events:
+ *   get:
+ *     summary: Get the current user's last 5 visited events
+ *     description: Returns events in most-recently-visited order, backed by a Redis cache populated on each get-event view.
+ *     tags: [Events]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Recently visited events retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/Event'
+ *       401:
+ *         description: Unauthorized access denied
+ */
+router.get("/recent-events", checkBearerToken, listRecentEvents);
 
 export default router;

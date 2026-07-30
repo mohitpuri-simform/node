@@ -14,6 +14,7 @@ export const SuccessMessage = {
     SessionRevoked: "Session revoked successfully",
     AllSessionsRevoked: "All sessions revoked successfully",
     ProfileRetrieved: "Profile retrieved successfully",
+    ProfileUpdated: "Profile updated successfully",
   },
   Events: {
     EventCreated: "Event created successfully",
@@ -21,6 +22,7 @@ export const SuccessMessage = {
     EventDeleted: "Event deleted successfully",
     EventsRetrieved: "Events retrieved successfully",
     EventRetrieved: "Event retrieved successfully",
+    RecentEventsRetrieved: "Recently visited events retrieved successfully",
   },
   UserVerification: {
     VerificationMailSent: "Verification mail sent successfully",

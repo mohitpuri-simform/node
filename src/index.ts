@@ -13,14 +13,21 @@ import { errorHandler } from "./middleware/errorHandler/errorHandler.js";
 import { env } from "./config/env.js";
 import eventsRoutes from "./handler/routes/events.routes.js";
 import userVerificationRoutes from "./handler/routes/userVerification.routes.js";
+import redis from "./config/redis-client.js";
 
 const port = env.PORT;
 const app = express();
 
+try {
+  await redis.connect();
+} catch (err) {
+  console.error("Failed to connect to Redis, exiting:", err);
+  process.exit(1);
+}
+
 app.use(express.json());
 app.use(secureApp);
 app.use(limiter);
-app.use(express.json());
 app.use(cookieParser());
 
 // swagger docs -> public

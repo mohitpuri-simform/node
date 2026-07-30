@@ -5,6 +5,7 @@ import { loginUser } from "@/handler/controllers/auth/loginUser.controller.js";
 import { refreshAccessToken } from "@/handler/controllers/auth/refreshAccessToken.controller.js";
 import { logoutUser } from "@/handler/controllers/auth/logoutUser.controller.js";
 import { getProfile } from "@/handler/controllers/auth/getProfile.controller.js";
+import { updateProfile } from "@/handler/controllers/auth/updateProfile.controller.js";
 import { listSessions } from "@/handler/controllers/auth/listSessions.controller.js";
 import { revokeSession } from "@/handler/controllers/auth/revokeSession.controller.js";
 import { revokeAllSessions } from "@/handler/controllers/auth/revokeAllSessions.controller.js";
@@ -162,6 +163,54 @@ router.post("/logout", logoutUser);
  *         description: User not found
  */
 router.get("/profile", checkBearerToken, getProfile);
+
+/**
+ * @swagger
+ * /profile:
+ *   put:
+ *     summary: Update the current logged-in user's profile
+ *     description: All body fields are optional, but at least one must be provided.
+ *     tags: [Auth]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               firstName:
+ *                 type: string
+ *               lastname:
+ *                 type: string
+ *               username:
+ *                 type: string
+ *                 minLength: 3
+ *               bio:
+ *                 type: string
+ *                 maxLength: 1000
+ *               pronoun:
+ *                 type: string
+ *                 enum: [he/him, she/her]
+ *     responses:
+ *       200:
+ *         description: Profile updated successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   $ref: '#/components/schemas/User'
+ *       400:
+ *         description: Validation failed, or no fields provided to update
+ *       401:
+ *         description: Unauthorized access denied
+ *       409:
+ *         description: Username is already taken
+ */
+router.put("/profile", checkBearerToken, updateProfile);
 
 /**
  * @swagger

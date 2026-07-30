@@ -5,6 +5,7 @@ import { AppError } from "@/errors/AppError.js";
 import { sendSuccess } from "@/utils/apiResponse.js";
 import { type Request, type Response } from "express";
 import { findEventById } from "@/handler/services/events/findEventById.service.js";
+import { recordRecentEvent } from "@/handler/services/events/recordRecentEvent.service.js";
 
 export async function getEvent(req: Request, res: Response) {
   const userId = req.user?.id;
@@ -25,6 +26,8 @@ export async function getEvent(req: Request, res: Response) {
   if (!event || event.user_id !== userId) {
     throw new AppError(ErrorMessage.Events.EventNotFound, StatusCode.NotFound);
   }
+
+  await recordRecentEvent(userId, event);
 
   sendSuccess(res, StatusCode.Ok, SuccessMessage.Events.EventRetrieved, event);
 }

@@ -12,6 +12,8 @@ export const ErrorMessage = {
     SessionNotFound: "Session not found",
     InvalidSessionId: "Invalid session id",
     UserNotFound: "User not found",
+    NoFieldsToUpdate: "No fields provided to update",
+    UsernameTaken: "Username is already taken",
   },
   Events: {
     EventNotFound: "Event not found",
