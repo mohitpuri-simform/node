@@ -6,7 +6,8 @@ import { SuccessMessage } from "@/constants/successMessage.constants.js";
 import { AppError } from "@/errors/AppError.js";
 import { sendSuccess } from "@/utils/apiResponse.js";
 import { otpSchema } from "@/types/userVerification/otpSchema.js";
-import { findVerificationCodeByUserId } from "@/handler/services/userVerification/findVerificationCodeByUserId.service.js";
+import { getVerificationCode } from "@/handler/services/userVerification/getVerificationCode.service.js";
+import { deleteVerificationCode } from "@/handler/services/userVerification/deleteVerificationCode.service.js";
 import { verifyUserEmail } from "@/handler/services/userVerification/verifyUserEmail.service.js";
 
 export async function verifyOtp(req: Request, res: Response) {
@@ -24,19 +25,16 @@ export async function verifyOtp(req: Request, res: Response) {
 
   const { otp } = parsedBody.data;
 
-  const dbOTP = await findVerificationCodeByUserId(userID);
+  const storedHashedCode = await getVerificationCode(userID);
 
-  if (!dbOTP) {
+  if (!storedHashedCode) {
     throw new AppError(
       ErrorMessage.UserVerification.OtpNotFound,
       StatusCode.NotFound,
     );
   }
 
-  const doesOTPMatches = await argon2.verify(
-    dbOTP.hashed_verification_code,
-    String(otp),
-  );
+  const doesOTPMatches = await argon2.verify(storedHashedCode, String(otp));
 
   if (!doesOTPMatches)
     throw new AppError(
@@ -44,7 +42,8 @@ export async function verifyOtp(req: Request, res: Response) {
       StatusCode.Conflict,
     );
 
-  const updatedUser = await verifyUserEmail(userID, dbOTP.id);
+  await deleteVerificationCode(userID);
+  const updatedUser = await verifyUserEmail(userID);
   sendSuccess(
     res,
     StatusCode.Ok,

@@ -6,9 +6,7 @@ import { ErrorMessage } from "@/constants/errorMessage.constants.js";
 import { SuccessMessage } from "@/constants/successMessage.constants.js";
 import { AppError } from "@/errors/AppError.js";
 import { sendSuccess } from "@/utils/apiResponse.js";
-import { findVerificationCodeByUserId } from "@/handler/services/userVerification/findVerificationCodeByUserId.service.js";
-import { createVerificationCode } from "@/handler/services/userVerification/createVerificationCode.service.js";
-import { updateVerificationCode } from "@/handler/services/userVerification/updateVerificationCode.service.js";
+import { setVerificationCode } from "@/handler/services/userVerification/setVerificationCode.service.js";
 import { emailQueue } from "@/queues/email/emailQueue.js";
 import { EmailJobName } from "@/queues/constants.queue.js";
 import type { SendVerificationEmailJobData } from "@/types/email/emailJob.types.js";
@@ -24,25 +22,9 @@ export async function triggerEmail(req: Request, res: Response) {
   }
 
   const otp = crypto.randomInt(100000, 1000000); // 100000 - 999999
-  const OTP_EXPIRE_TIME = new Date(Date.now() + TTL_MIN * 60 * 1000);
   const hashedCode = await argon2.hash(otp.toString());
 
-  const existingVerificationCode = await findVerificationCodeByUserId(
-    req.user.id,
-  );
-
-  if (existingVerificationCode) {
-    await updateVerificationCode(existingVerificationCode.id, {
-      hashed_verification_code: hashedCode,
-      expires_at: OTP_EXPIRE_TIME,
-    });
-  } else {
-    await createVerificationCode({
-      expires_at: OTP_EXPIRE_TIME,
-      hashed_verification_code: hashedCode,
-      user_id: req.user.id,
-    });
-  }
+  await setVerificationCode(req.user.id, hashedCode, TTL_MIN * 60);
 
   try {
     await emailQueue.add(EmailJobName.sendVerificationEmail, {
