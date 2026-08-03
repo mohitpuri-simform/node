@@ -22,6 +22,7 @@ const envSchema = z.object({
   MAIL_FROM: z.string(),
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
+  SOCKET_CORS_ORIGIN: z.string().default("*"),
 });
 
 const parsed = envSchema.safeParse(process.env);

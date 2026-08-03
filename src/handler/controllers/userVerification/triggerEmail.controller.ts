@@ -1,21 +1,22 @@
 import crypto from "crypto";
 import argon2 from "argon2";
 import { type Request, type Response } from "express";
-import { transporter } from "@/config/nodemailer.js";
 import { StatusCode } from "@/constants/statusCode.constants.js";
 import { ErrorMessage } from "@/constants/errorMessage.constants.js";
 import { SuccessMessage } from "@/constants/successMessage.constants.js";
-import { render } from "@/emails/renderEmail.js";
 import { AppError } from "@/errors/AppError.js";
 import { sendSuccess } from "@/utils/apiResponse.js";
 import { findVerificationCodeByUserId } from "@/handler/services/userVerification/findVerificationCodeByUserId.service.js";
 import { createVerificationCode } from "@/handler/services/userVerification/createVerificationCode.service.js";
 import { updateVerificationCode } from "@/handler/services/userVerification/updateVerificationCode.service.js";
+import { emailQueue } from "@/queues/email/emailQueue.js";
+import { EmailJobName } from "@/queues/constants.queue.js";
+import type { SendVerificationEmailJobData } from "@/types/email/emailJob.types.js";
 
 const TTL_MIN = 15;
 
 export async function triggerEmail(req: Request, res: Response) {
-  if (!req.user) {
+  if (!req.user?.email) {
     throw new AppError(
       ErrorMessage.Common.UnauthorizedAccessDenied,
       StatusCode.Unauthorized,
@@ -43,30 +44,23 @@ export async function triggerEmail(req: Request, res: Response) {
     });
   }
 
-  const html = await render("emailVerification", {
-    OTP_CODE: otp,
-    TTL: TTL_MIN,
-  });
   try {
-    const info = await transporter.sendMail({
-      from: "mohit@gmail.com",
+    await emailQueue.add(EmailJobName.sendVerificationEmail, {
       to: req.user.email,
-      subject: "tester mail",
-      text: "hello",
-      html,
-    });
-    if (info.accepted) {
-      sendSuccess(
-        res,
-        StatusCode.Ok,
-        SuccessMessage.UserVerification.VerificationMailSent,
-      );
-    }
+      otp,
+      ttlMinutes: TTL_MIN,
+    } satisfies SendVerificationEmailJobData);
   } catch (error) {
-    console.log("error in sending mail", error);
+    console.log("error in queuing verification mail", error);
     throw new AppError(
       ErrorMessage.UserVerification.MailSendFailed,
       StatusCode.InternalServerError,
     );
   }
+
+  sendSuccess(
+    res,
+    StatusCode.Ok,
+    SuccessMessage.UserVerification.VerificationMailSent,
+  );
 }

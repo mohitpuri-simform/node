@@ -1,4 +1,6 @@
+import "./queues/email/emailWorker.js";
 import { log } from "console";
+import http from "http";
 import express from "express";
 import cookieParser from "cookie-parser";
 import swaggerUi from "swagger-ui-express";
@@ -7,6 +9,7 @@ import healthRoutes from "./handler/routes/health.routes.js";
 import { API_VERSION } from "./constants/apiVersion.js";
 import fileHandlerRoutes from "./handler/routes/fileHandler.routes.js";
 import authRoutes from "./handler/routes/auth.routes.js";
+import playbackRoutes from "./handler/routes/playback.routes.js";
 import { limiter } from "./utils/rateLimitter.js";
 import { secureApp } from "./config/helmet.js";
 import { errorHandler } from "./middleware/errorHandler/errorHandler.js";
@@ -14,6 +17,7 @@ import { env } from "./config/env.js";
 import eventsRoutes from "./handler/routes/events.routes.js";
 import userVerificationRoutes from "./handler/routes/userVerification.routes.js";
 import redis from "./config/redis-client.js";
+import { createSocketServer } from "./config/socket.js";
 
 const port = env.PORT;
 const app = express();
@@ -37,11 +41,15 @@ app.use(API_VERSION, authRoutes);
 app.use(API_VERSION, eventsRoutes);
 app.use(API_VERSION, fileHandlerRoutes);
 app.use(API_VERSION, userVerificationRoutes);
+app.use(API_VERSION, playbackRoutes);
 app.use(API_VERSION, healthRoutes);
 
 // ! Global catch -> Always Keep at end
 app.use(errorHandler);
 
-app.listen(port, () => {
+const httpServer = http.createServer(app);
+await createSocketServer(httpServer);
+
+httpServer.listen(port, () => {
   log(`Server runnning on port ${port}`);
 });

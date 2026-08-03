@@ -28,4 +28,8 @@ export const SuccessMessage = {
     VerificationMailSent: "Verification mail sent successfully",
     EmailVerified: "Email verified successfully",
   },
+  Playback: {
+    StateRetrieved: "Playback state retrieved successfully",
+    DevicesRetrieved: "Devices retrieved successfully",
+  },
 };

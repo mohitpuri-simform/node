@@ -25,4 +25,8 @@ export const ErrorMessage = {
     OtpNotFound: "OTP not found",
     OtpMismatch: "OTP doesn't match",
   },
+  Playback: {
+    DeviceNotFound: "Device not found",
+    InvalidPayload: "Invalid payload",
+  },
 };
