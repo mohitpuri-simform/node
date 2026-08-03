@@ -4,18 +4,15 @@ import { transporter } from "@/config/nodemailer.js";
 import { render } from "@/emails/renderEmail.js";
 import type { SendVerificationEmailJobData } from "@/types/email/emailJob.types.js";
 import { EmailJobName, QueueName } from "../constants.queue.js";
-
-const redisConfig = {
-  host: env.REDIS_HOST,
-  port: env.REDIS_PORT,
-};
+import { redisConnection } from "@/config/redis-client.js";
 
 export const emailWorker = new Worker(
   QueueName.emails,
   async (job) => {
     switch (job.name) {
       case EmailJobName.sendVerificationEmail: {
-        const { to, otp, ttlMinutes } = job.data as SendVerificationEmailJobData;
+        const { to, otp, ttlMinutes } =
+          job.data as SendVerificationEmailJobData;
 
         const html = await render("emailVerification", {
           OTP_CODE: otp,
@@ -34,7 +31,7 @@ export const emailWorker = new Worker(
         throw new Error(`Unknown email job: ${job.name}`);
     }
   },
-  { connection: redisConfig },
+  { connection: redisConnection },
 );
 
 emailWorker.on("completed", (job) => {

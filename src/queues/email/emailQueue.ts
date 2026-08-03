@@ -1,14 +1,9 @@
-import { env } from "@/config/env.js";
 import { Queue } from "bullmq";
 import { QueueName } from "../constants.queue.js";
-
-const redisConfig = {
-  host: env.REDIS_HOST,
-  port: env.REDIS_PORT,
-};
+import { redisConnection } from "@/config/redis-client.js";
 
 export const emailQueue = new Queue(QueueName.emails, {
-  connection: redisConfig,
+  connection: redisConnection,
   defaultJobOptions: {
     attempts: 3,
     backoff: { type: "exponential", delay: 5000 },
