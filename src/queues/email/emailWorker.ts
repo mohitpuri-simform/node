@@ -4,7 +4,6 @@ import { transporter } from "@/config/nodemailer.js";
 import { render } from "@/emails/renderEmail.js";
 import type { SendVerificationEmailJobData } from "@/types/email/emailJob.types.js";
 import { EmailJobName, QueueName } from "../constants.queue.js";
-import { redisConnection } from "@/config/redis-client.js";
 
 export const emailWorker = new Worker(
   QueueName.emails,
@@ -31,7 +30,7 @@ export const emailWorker = new Worker(
         throw new Error(`Unknown email job: ${job.name}`);
     }
   },
-  { connection: redisConnection },
+  { connection: { host: env.REDIS_HOST, port: env.REDIS_PORT } },
 );
 
 emailWorker.on("completed", (job) => {

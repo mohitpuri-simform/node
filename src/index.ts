@@ -1,4 +1,5 @@
 import "./queues/email/emailWorker.js";
+import "./queues/report/reportWorker.js";
 import { log } from "console";
 import http from "http";
 import express from "express";
@@ -16,8 +17,12 @@ import { errorHandler } from "./middleware/errorHandler/errorHandler.js";
 import { env } from "./config/env.js";
 import eventsRoutes from "./handler/routes/events.routes.js";
 import userVerificationRoutes from "./handler/routes/userVerification.routes.js";
+import reportSubscriptionRoutes from "./handler/routes/reportSubscription.routes.js";
 import redis from "./config/redis-client.js";
 import { createSocketServer } from "./config/socket.js";
+import { syncReportSchedules } from "./queues/report/syncReportSchedules.js";
+import { bullBoardAdapter } from "./config/bullBoard.js";
+import { checkBasicAuth } from "./middleware/Auth/checkBasicAuth.js";
 
 const port = env.PORT;
 const app = express();
@@ -29,6 +34,8 @@ try {
   process.exit(1);
 }
 
+await syncReportSchedules();
+
 app.use(express.json());
 app.use(secureApp);
 app.use(limiter);
@@ -37,10 +44,18 @@ app.use(cookieParser());
 // swagger docs -> public
 app.use(`${API_VERSION}/docs`, swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
+// queue dashboard -> basic auth protected
+app.use(
+  `${API_VERSION}/queues`,
+  checkBasicAuth,
+  bullBoardAdapter.getRouter(),
+);
+
 app.use(API_VERSION, authRoutes);
 app.use(API_VERSION, eventsRoutes);
 app.use(API_VERSION, fileHandlerRoutes);
 app.use(API_VERSION, userVerificationRoutes);
+app.use(API_VERSION, reportSubscriptionRoutes);
 app.use(API_VERSION, playbackRoutes);
 app.use(API_VERSION, healthRoutes);
 

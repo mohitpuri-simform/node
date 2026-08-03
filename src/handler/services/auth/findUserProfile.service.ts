@@ -26,6 +26,7 @@ export async function findUserProfile(id: number) {
       bio: true,
       pronoun: true,
       created_at: true,
+      isEmailVerified: true,
     },
   });
 

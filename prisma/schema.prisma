@@ -37,19 +37,22 @@ model refresh_tokens {
 }
 
 model users {
-  id              Int              @id @default(autoincrement())
-  email           String           @unique @db.VarChar(255)
-  username        String           @unique @db.VarChar(255)
-  first_name      String           @db.VarChar(255)
-  last_name       String           @db.VarChar(255)
-  bio             String?
-  pronoun         String?          @db.VarChar(20)
-  password_hash   String
-  token_version   Int              @default(0)
-  isEmailVerified Boolean          @default(false)
-  created_at      DateTime         @default(now()) @db.Timestamptz(6)
-  refresh_tokens  refresh_tokens[]
-  events          events[]
+  id                  Int              @id @default(autoincrement())
+  email               String           @unique @db.VarChar(255)
+  username            String           @unique @db.VarChar(255)
+  first_name          String           @db.VarChar(255)
+  last_name           String           @db.VarChar(255)
+  bio                 String?
+  pronoun             String?          @db.VarChar(20)
+  password_hash       String
+  token_version       Int              @default(0)
+  isEmailVerified     Boolean          @default(false)
+  dailyReportEnabled  Boolean          @default(false)
+  dailyReportTime     String?          @db.VarChar(5)
+  dailyReportTimezone String?          @db.VarChar(64)
+  created_at          DateTime         @default(now()) @db.Timestamptz(6)
+  refresh_tokens      refresh_tokens[]
+  events              events[]
 }
 
 enum EventType {

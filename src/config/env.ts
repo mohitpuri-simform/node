@@ -23,6 +23,8 @@ const envSchema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   SOCKET_CORS_ORIGIN: z.string().default("*"),
+  BULLBOARD_USER: z.string().min(1),
+  BULLBOARD_PASSWORD: z.string().min(1),
 });
 
 const parsed = envSchema.safeParse(process.env);

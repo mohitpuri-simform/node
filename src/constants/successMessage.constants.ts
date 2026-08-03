@@ -32,4 +32,8 @@ export const SuccessMessage = {
     StateRetrieved: "Playback state retrieved successfully",
     DevicesRetrieved: "Devices retrieved successfully",
   },
+  ReportSubscription: {
+    SubscriptionRetrieved: "Report subscription retrieved successfully",
+    SubscriptionUpdated: "Report subscription updated successfully",
+  },
 };
