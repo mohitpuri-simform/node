@@ -23,6 +23,7 @@ import { createSocketServer } from "./config/socket.js";
 import { syncReportSchedules } from "./queues/report/syncReportSchedules.js";
 import { bullBoardAdapter } from "./config/bullBoard.js";
 import { checkBasicAuth } from "./middleware/Auth/checkBasicAuth.js";
+import { httpLogger } from "./middleware/logger/httpLogger.js";
 
 const port = env.PORT;
 const app = express();
@@ -36,6 +37,7 @@ try {
 
 await syncReportSchedules();
 
+app.use(httpLogger);
 app.use(express.json());
 app.use(secureApp);
 app.use(limiter);

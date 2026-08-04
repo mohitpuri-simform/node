@@ -31,18 +31,20 @@ services:
     image: axllent/mailpit:latest
     restart: unless-stopped
     ports:
-      - "${SMTP_PORT}:1025" # SMTP
+      - "1025:1025" # SMTP
       - "8025:8025" # Web UI: http://localhost:8025
 
   app:
     build: .
     restart: unless-stopped
     env_file: .env
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
     environment:
       DB_HOST: postgres
       DB_PORT: 5432
       REDIS_HOST: redis
-      SMTP_HOST: mailpit
     ports:
       - "${PORT}:${PORT}"
     volumes:

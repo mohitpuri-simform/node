@@ -7,11 +7,12 @@ import { SuccessMessage } from "@/constants/successMessage.constants.js";
 import { AppError } from "@/errors/AppError.js";
 import { sendSuccess } from "@/utils/apiResponse.js";
 import { setVerificationCode } from "@/handler/services/userVerification/setVerificationCode.service.js";
-import { emailQueue } from "@/queues/email/emailQueue.js";
+import { emailQueue, emailQueueEvents } from "@/queues/email/emailQueue.js";
 import { EmailJobName } from "@/queues/constants.queue.js";
 import type { SendVerificationEmailJobData } from "@/types/email/emailJob.types.js";
 
 const TTL_MIN = 15;
+const JOB_WAIT_TIMEOUT_MS = 30000;
 
 export async function triggerEmail(req: Request, res: Response) {
   if (!req.user?.email) {
@@ -26,14 +27,16 @@ export async function triggerEmail(req: Request, res: Response) {
 
   await setVerificationCode(req.user.id, hashedCode, TTL_MIN * 60);
 
+  const job = await emailQueue.add(EmailJobName.sendVerificationEmail, {
+    to: req.user.email,
+    otp,
+    ttlMinutes: TTL_MIN,
+  } satisfies SendVerificationEmailJobData);
+
   try {
-    await emailQueue.add(EmailJobName.sendVerificationEmail, {
-      to: req.user.email,
-      otp,
-      ttlMinutes: TTL_MIN,
-    } satisfies SendVerificationEmailJobData);
+    await job.waitUntilFinished(emailQueueEvents, JOB_WAIT_TIMEOUT_MS);
   } catch (error) {
-    console.log("error in queuing verification mail", error);
+    console.error("verification mail job failed", error);
     throw new AppError(
       ErrorMessage.UserVerification.MailSendFailed,
       StatusCode.InternalServerError,

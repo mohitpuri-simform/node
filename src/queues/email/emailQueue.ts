@@ -1,4 +1,4 @@
-import { Queue } from "bullmq";
+import { Queue, QueueEvents } from "bullmq";
 import { QueueName } from "../constants.queue.js";
 import { env } from "@/config/env.js";
 
@@ -10,4 +10,8 @@ export const emailQueue = new Queue(QueueName.emails, {
     removeOnComplete: 100,
     removeOnFail: 500,
   },
+});
+
+export const emailQueueEvents = new QueueEvents(QueueName.emails, {
+  connection: { host: env.REDIS_HOST, port: env.REDIS_PORT },
 });

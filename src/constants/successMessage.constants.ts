@@ -25,7 +25,7 @@ export const SuccessMessage = {
     RecentEventsRetrieved: "Recently visited events retrieved successfully",
   },
   UserVerification: {
-    VerificationMailSent: "Verification mail sent successfully",
+    VerificationMailSent: "Verification email sent successfully",
     EmailVerified: "Email verified successfully",
   },
   Playback: {
