@@ -7,6 +7,7 @@ import { SuccessMessage } from "@/constants/successMessage.constants.js";
 import { AppError } from "@/errors/AppError.js";
 import { sendSuccess } from "@/utils/apiResponse.js";
 import { setVerificationCode } from "@/handler/services/userVerification/setVerificationCode.service.js";
+import { enforceOtpRateLimit } from "@/handler/services/userVerification/otpRateLimit.service.js";
 import { emailQueue, emailQueueEvents } from "@/queues/email/emailQueue.js";
 import { EmailJobName } from "@/queues/constants.queue.js";
 import type { SendVerificationEmailJobData } from "@/types/email/emailJob.types.js";
@@ -21,6 +22,8 @@ export async function triggerEmail(req: Request, res: Response) {
       StatusCode.Unauthorized,
     );
   }
+
+  await enforceOtpRateLimit(req.user.id);
 
   const otp = crypto.randomInt(100000, 1000000); // 100000 - 999999
   const hashedCode = await argon2.hash(otp.toString());

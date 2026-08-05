@@ -18,6 +18,8 @@ const router = Router();
  *         description: Verification mail sent successfully
  *       401:
  *         description: Unauthorized access denied
+ *       429:
+ *         description: Too many verification emails requested, please try again later
  *       500:
  *         description: Error in sending mail
  */
